@@ -5,6 +5,7 @@ import { CategoryModule } from './cases/categories/category.module';
 import { ProductModule } from './cases/products/product.module';
 import { GuestCheckModule } from './cases/guest-checks/guest-check.module';
 import { OrderModule } from './cases/orders/order.module';
+import { SpotModule } from './cases/spots/spot.module';
 
 @Module({
   imports: [
@@ -30,7 +31,8 @@ import { OrderModule } from './cases/orders/order.module';
     CategoryModule,
     ProductModule,
     GuestCheckModule,
-    OrderModule
+    OrderModule,
+    SpotModule
   ],
 })
 export class AppModule {}
