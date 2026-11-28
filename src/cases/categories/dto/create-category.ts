@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength } from "class-validator";
+import { IsInt, IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength } from "class-validator";
 
 export class CreateCategoryDto {
   @IsString()
@@ -9,4 +9,8 @@ export class CreateCategoryDto {
   @IsOptional()
   @IsUrl()
   icon?: string;
+
+  @IsOptional()
+  @IsInt()
+  displayOrder?: number;
 }

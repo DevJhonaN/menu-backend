@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength } from "class-validator";
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength } from "class-validator";
 
 export class UpdateCategoryDto {
   @IsOptional()
@@ -14,4 +14,8 @@ export class UpdateCategoryDto {
   @IsOptional()
   @IsUrl()
   icon?: string;
+
+  @IsOptional()
+  @IsInt()
+  displayOrder?: number;
 }
