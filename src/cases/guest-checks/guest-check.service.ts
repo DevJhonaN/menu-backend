@@ -49,8 +49,21 @@ export class GuestCheckService {
     return this.guestCheckRepository.save(guestCheck);
   }
 
+  findAll(status?: GuestCheckStatus): Promise<GuestCheck[]> {
+    return this.guestCheckRepository.find({
+      where: {
+        ...(status && { status })
+      },
+      order: { createdAt: 'ASC' },
+      relations: { spot: true, orders: true }
+    });
+  }
+
   async findOne(id: string): Promise<GuestCheck> {
-    const guestCheck = await this.guestCheckRepository.findOneBy({ id });
+    const guestCheck = await this.guestCheckRepository.findOne({
+      where: { id },
+      relations: { spot: true, orders: true }
+    });
   
     if (!guestCheck) {
       throw new NotFoundException('Comanda não encontrada');
