@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { CreateOrderDto, CreateOrderItemDto } from "./dto/create-order";
 import { Order, OrderStatus } from "./entities/order-entity";
 import { OrderItem } from "./entities/order-item.entity";
@@ -62,14 +62,21 @@ export class OrderService {
     return this.orderRepository.save(order);
   }
 
-  findAll(): Promise<Order[]> {
+  findAll(guestCheckId?: string): Promise<Order[]> {
     return this.orderRepository.find({
-      order: { createdAt: 'ASC' }
+      where: {
+        ...(guestCheckId && { guestCheck: { id: guestCheckId } })
+      },
+      order: { createdAt: 'ASC' },
+      relations: { guestCheck: { spot: true }, items: { product: true } }
     });
   }
 
    async findOne(id: string): Promise<Order> {
-      const order = await this.orderRepository.findOneBy({ id });
+      const order = await this.orderRepository.findOne({
+        where: { id },
+        relations: { guestCheck: { spot: true }, items: { product: true } }
+      });
   
       if (!order) {
         throw new NotFoundException('Pedido não encontrado!')
@@ -84,19 +91,7 @@ export class OrderService {
     ): Promise<Order> {
       const order = await this.findOne(id);
 
-      //Determino a sequencia obrigadoria de mudança de status
-      const nextStatus : Record<OrderStatus, OrderStatus | undefined> = {
-        [OrderStatus.NEW]: OrderStatus.PREPARING,
-        [OrderStatus.PREPARING]: OrderStatus.READY,
-        [OrderStatus.READY]: OrderStatus.DELIVERED,
-        [OrderStatus.DELIVERED]: undefined
-      }
-
-       // Verifico se o cliente está enviando um status válido
-    if (nextStatus[dto.status] !== dto.status) {
-      throw new BadRequestException('Status inválido!')
-    }
-
+      // As transições de status são livres: qualquer status pode ir para qualquer outro
     order.status = dto.status
 
     return this.orderRepository.save(order);
